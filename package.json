@@ -1,0 +1,11 @@
+{
+  "name": "fit24-php-hostinger",
+  "private": true,
+  "description": "PHP site; devDependency only for regenerating favicon PNGs from img/logo.png",
+  "scripts": {
+    "favicons": "node scripts/generate-favicons.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}

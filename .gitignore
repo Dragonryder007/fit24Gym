@@ -1,0 +1,11 @@
+node_modules/
+
+# Local / one-off artifacts (never commit)
+curl_out.txt
+diff.txt
+php_ini_path.txt
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,73 @@
+# FIT24 - URL Rewriting for Hostinger
+RewriteEngine On
+RewriteBase /
+DirectoryIndex index.php
+
+# Crawlers: serve dynamic robots / sitemap under common paths
+RewriteRule ^robots\.txt$ robots.php [L]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Chrome/Google default: GET /favicon.ico — serve PNG if no real .ico file uploaded
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^favicon\.ico$ img/favicon-32.png [L]
+
+# Compression & cache (Hostinger Apache + mod_deflate / mod_expires)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 180 days"
+</IfModule>
+
+# PHP/HTML shell: never cache (always fetch fresh HTML so new ?v= asset URLs apply).
+# Static .css/.js: long-lived (URL includes ?v=filemtime from PHP).
+<IfModule mod_headers.c>
+  <FilesMatch "\.(php)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# Page routes (clean URLs)
+RewriteRule ^admin-login/?$ admin-login.php [L,QSA]
+RewriteRule ^admin-login\.php$ admin-login.php [L,QSA]
+RewriteRule ^admin/?$ admin.php [L,QSA]
+RewriteRule ^admin\.php$ admin.php [L,QSA]
+RewriteRule ^membership-form$ membership-form.php [L,QSA]
+RewriteRule ^membership-form\.php$ membership-form.php [L,QSA]
+RewriteRule ^join$ membership-form.php [L,QSA]
+RewriteRule ^bmi-calculator/?$ bmi-calculator.php [L,QSA]
+RewriteRule ^bmi-calculator\.php$ bmi-calculator.php [L,QSA]
+
+# API routes (clean + direct .php so rewrites optional)
+RewriteRule ^api/gallery-images$ api/gallery-images.php [L,QSA]
+RewriteRule ^api/gallery-images\.php$ api/gallery-images.php [L,QSA]
+RewriteRule ^api/admin/login$ api/admin/login.php [L,QSA]
+RewriteRule ^api/admin/login\.php$ api/admin/login.php [L,QSA]
+RewriteRule ^api/admin/logout$ api/admin/logout.php [L,QSA]
+RewriteRule ^api/admin/logout\.php$ api/admin/logout.php [L,QSA]
+RewriteRule ^api/admin/users$ api/users.php [L,QSA]
+RewriteRule ^api/users\.php$ api/users.php [L,QSA]
+RewriteRule ^api/admin/leads$ api/leads.php [L,QSA]
+RewriteRule ^api/leads\.php$ api/leads.php [L,QSA]
+RewriteRule ^api/admin/analytics$ api/analytics.php [L,QSA]
+RewriteRule ^api/analytics\.php$ api/analytics.php [L,QSA]
+RewriteRule ^api/admin/register-user$ api/register-user.php [L,QSA]
+RewriteRule ^api/register-user\.php$ api/register-user.php [L,QSA]
+RewriteRule ^api/leads$ api/save-lead.php [L,QSA]
+RewriteRule ^api/save-lead\.php$ api/save-lead.php [L,QSA]
+
+# Redirect old BMI URL
+RewriteRule ^bmi-calculator\.html$ /bmi-calculator.php [R=301,L]

@@ -1,0 +1,134 @@
+# FIT24 Fitness Club — PHP site (`php-hostinger/`)
+
+PHP app for **FIT24 Fitness Club (JP Nagar, Bengaluru)**. Runs on **Hostinger** (Apache + `.htaccess`) or locally with PHP’s built-in server and **`router.php`**.
+
+---
+
+## Quick start (local)
+
+### Prerequisites
+- PHP 8.x (`php -v`)
+- MySQL / MariaDB
+- Database created (e.g. `fit24jpnagar`) and schema imported: **`sql/schema.sql`**
+
+### Database
+1. Copy **`config/database.example.php`** to **`config/database.php`** if needed.
+2. Edit **`config/database.php`** with your DB host, name, user, and password.
+
+### Start the server
+Always use **`router.php`** so clean URLs match production (BMI, `/join`, APIs, etc.):
+
+**Windows:** double-click **`start-server.bat`**
+
+**Terminal:**
+```bash
+cd php-hostinger
+php -S localhost:8080 router.php
+```
+
+Open **http://localhost:8080/**
+
+> **Without** `router.php`, `php -S localhost:8080` alone will often serve the **homepage** for paths like `/bmi-calculator`. Use **`http://localhost:8080/bmi-calculator.php`** in that case, or prefer the command above.
+
+---
+
+## Testing checklist
+
+### Public pages
+| Page | URL (with router) | Direct `.php` (always works locally) |
+|------|--------------------|--------------------------------------|
+| Homepage | http://localhost:8080/ | — |
+| BMI Calculator | http://localhost:8080/bmi-calculator | http://localhost:8080/bmi-calculator.php |
+| Membership | http://localhost:8080/join | http://localhost:8080/membership-form.php |
+| Admin login | http://localhost:8080/admin-login | http://localhost:8080/admin-login.php |
+
+On **Hostinger**, `.htaccess` maps pretty URLs to these PHP files.
+
+### Admin (after login)
+- Dashboard, members, leads, activity, share form, member PDF as implemented in **`admin.php`** / **`templates/admin-dashboard.php`**.
+
+### Admin credentials
+- Stored in **`admins`** as **bcrypt** hashes.
+- After a fresh **`sql/schema.sql`** import, default user is documented in that file (change immediately on production).
+- Generate a new hash: `php scripts/hash-password.php "YourNewPassword"` then update `admins.password_hash` in the database.
+
+### Forms
+| Form | Result |
+|------|--------|
+| Membership | Submit → Admin → Members |
+| WhatsApp (homepage) | Submit → Admin → Leads |
+| BMI | Calculate → in-page results / package highlight |
+
+---
+
+## Project structure
+
+```
+php-hostinger/
+├── api/                 # JSON endpoints (+ api/admin for auth helpers)
+├── config/              # config.php, database.php, database.example.php, auth.php
+├── css/                 # style.css, responsive.css, index.css, admin-dashboard.css
+├── includes/            # seo-head.php, assets.php (?v=filemtime), visit_tracker.php
+├── js/                  # main.js
+├── img/                 # Logos, gallery, trainers, favicons, etc.
+├── scripts/             # generate-favicons.mjs (npm run favicons), hash-password.php
+├── sql/                 # schema.sql
+├── templates/           # index, bmi-calculator, admin-*, admin-register (membership)
+├── video/               # Hero video (e.g. video.mp4)
+├── .htaccess            # Rewrites + cache headers (Hostinger)
+├── index.php            # Homepage
+├── bmi-calculator.php
+├── membership-form.php
+├── admin-login.php, admin.php
+├── robots.php           # Served as /robots.txt
+├── sitemap.php          # Served as /sitemap.xml
+├── router.php           # Local dev routing (mimics .htaccess)
+├── start-server.bat
+├── package.json         # Dev: npm run favicons (sharp)
+└── FOLDER_STRUCTURE.md  # Detailed tree and roles
+```
+
+---
+
+## SEO & discovery (brief)
+
+- **`includes/seo-head.php`** — title, description, canonical, Open Graph, Twitter, JSON-LD on the homepage when enabled.
+- **`robots.txt`** — dynamic via **`robots.php`**; sitemap URL **`/sitemap.xml`**.
+- **`sitemap.php`** — XML sitemap; served as **`/sitemap.xml`** via rewrite.
+
+Submit **`https://your-domain/sitemap.xml`** in Google Search Console.
+
+---
+
+## Deployment (Hostinger)
+
+1. Upload the **`php-hostinger`** contents to your web root (or subdomain root).
+2. Ensure **Apache** and **mod_rewrite** are on; **`/.htaccess`** must apply.
+3. Create MySQL DB, import **`sql/schema.sql`**, set **`config/database.php`**.
+4. Visit the site; fix file permissions if uploads or logs are needed later.
+
+More detail: **`FOLDER_STRUCTURE.md`**.
+
+---
+
+## Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| BMI opens homepage locally | Use **`php -S localhost:8080 router.php`** or open **`/bmi-calculator.php`** |
+| 404 on clean URLs (host) | Enable **mod_rewrite**; check **`.htaccess`** is deployed and `AllowOverride` allows it |
+| Images/CSS old after deploy | HTML uses **`h_asset()`** query `?v=filemtime` — hard-refresh; PHP pages send no-cache |
+| Database errors | Verify **`config/database.php`** and that schema is imported |
+| Gallery empty | API fallback images in **`main.js`** should still show if **`/api/gallery-images`** fails |
+| Tab / search shows generic globe, no favicon | Deploy **`favicon.ico`** at the **web root** (generated by `npm run favicons`), plus **`img/favicon-*.png`**. Open `https://yoursite.com/favicon.ico` — should show an image, not 404. Hard-refresh or clear site data if Chrome cached the old state. |
+
+---
+
+## Favicons (optional dev task)
+
+From **`php-hostinger/`**:
+```bash
+npm install
+npm run favicons
+```
+Regenerates PNG favicons from **`img/logo.png`** via **`scripts/generate-favicons.mjs`**.
