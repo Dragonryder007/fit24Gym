@@ -1,5 +1,8 @@
 node_modules/
 
+# Database credentials — never commit the real file
+config/database.php
+
 # Local / one-off artifacts (never commit)
 curl_out.txt
 diff.txt

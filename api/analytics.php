@@ -1,4 +1,4 @@
-    <?php
+<?php
 /**
  * GET /api/analytics - Dashboard analytics data for admin
  */

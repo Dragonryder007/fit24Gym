@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require __DIR__ . '/../includes/seo-head.php'; ?>
     <?php require __DIR__ . '/../includes/favicon-links.php'; ?>
+    <?php require __DIR__ . '/../includes/gtag.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap"

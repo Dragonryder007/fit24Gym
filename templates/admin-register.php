@@ -11,6 +11,7 @@ $formFilledOnDisplay = date('d/m/Y');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require __DIR__ . '/../includes/seo-head.php'; ?>
     <?php require __DIR__ . '/../includes/favicon-links.php'; ?>
+    <?php require __DIR__ . '/../includes/gtag.php'; ?>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bebas+Neue&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
